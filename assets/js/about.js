@@ -3,13 +3,15 @@ import { boot, $, $$, esc, bi, ui, money, safeUrl, C } from './core.js';
 // the map shows the showroom's map address (admin panel: an address or coordinates), else its address in Tbilisi
 const mapSrc = s => 'https://www.google.com/maps?output=embed&q=' + encodeURIComponent(s.map || 'თბილისი, ' + s.address);
 
-boot({}).then(() => {
+boot({}).then(db => {
   // the brands we represent (brand book p.3; the partners' colour logos, owner's file "ლოგოები ფერადი პარტნიორები"): the admin panel's
-  // brands marked for the strip, each in its colours on a white chip in the MC Blue tile; a brand with an ID opens its page;
+  // brands marked for the strip, each in its colours on a white chip in the MC Blue tile; a brand with an ID opens its page
+  // when the shop shows products of it (an empty brand page is no use, and Google skips it: Search Console, 2026-11-30);
   // tall and wide logos are evened out by their shape
   const brands = ((C.cms || {}).brands || []).filter(b => b && b.strip && b.logo && safeUrl(b.logo, true));
+  const sells = id => db.products.some(p => p.brand === id && !p.dup && !p.review);
   if (brands.length) {
-    $('[data-brands]').innerHTML = brands.map(b => { const img = `<img src="${esc(b.logo)}" alt="${esc(b.name)}" loading="lazy">`; return b.id ? `<a href="catalog.html?b=${encodeURIComponent(b.id)}" title="${esc(b.name)}">${img}</a>` : `<span title="${esc(b.name)}">${img}</span>`; }).join('');
+    $('[data-brands]').innerHTML = brands.map(b => { const img = `<img src="${esc(b.logo)}" alt="${esc(b.name)}" loading="lazy">`; return b.id && sells(b.id) ? `<a href="catalog.html?b=${encodeURIComponent(b.id)}" title="${esc(b.name)}">${img}</a>` : `<span title="${esc(b.name)}">${img}</span>`; }).join('');
     $('[data-brands-box]').hidden = false;
     // even rows and columns (owner, 2026-11-26): of the column counts that fit (chips 88-240 px wide), the most that
     // divide the number of logos (21: 7 x 3 on a computer, 3 x 7 on a phone); none does: the one with the fullest last row
