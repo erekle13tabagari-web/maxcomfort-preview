@@ -178,6 +178,7 @@ function related() {
 function ld() {
   let s = $('#ld');
   if (s && s.dataset.id === String(p.id)) return;   // written by the server for this product (api/page.php), with its breadcrumbs
+  if (p.price == null) { if (s) s.remove(); return; }   // no price: no Product for Google (it needs an offer), as api/seo.php
   const data = {
     '@context': 'https://schema.org', '@type': 'Product', name: p.title, sku: p.sku || undefined,
     brand: p.brandName ? { '@type': 'Brand', name: p.brandName } : undefined,
