@@ -1,6 +1,6 @@
 /* Shared by every page: helpers, the cart/favourites/compare store, header and footer,
    search, drawers, the callback window and the product card. */
-import { catalog, content, draftOn, lead as sendLead, norm, account, phoneE164, sizeKind } from './api.js';
+import { catalog, content, draftOn, lead as sendLead, norm, account, phoneE164, sizeKind, track, gaItems } from './api.js';
 
 export const C = window.MC_CONFIG;
 export const $ = (s, el = document) => el.querySelector(s);
@@ -443,17 +443,23 @@ function mnavSale(db) {
   const s = saleNow(db);
   return s ? `<a class="fgroup fgroup__t mnav__sale" href="catalog.html?sale=1"><span class="tag tag--bf">${esc(s.name).replace(/(friday)/i, '<em>$1</em>')}</span><span>ფასდაკლებები</span><small>${db.products.filter(p => p.sale && p.was).length}</small></a>` : '';
 }
+/* Christmas, 1 December to 14 January (as the home page's intro, xmas.js): the header's logo with snow on the roofs
+   and the window lit warm (assets/brand/logo/*-xmas.svg; mc.css: header); ?xmas on the address shows it any day */
+const XMAS = (d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14))(new Date()) || /[?&]xmas\b/.test(location.search);
+// (and the footer's logo); light snow on the blue header and footer (mc.css: CHRISTMAS SNOW)
+const SNOW = XMAS ? '<span class="snow" aria-hidden="true"><i></i><i></i></span>' : '';
 function header(db, page) {
   const here = document.body.dataset.page || '';
+  const x = XMAS ? '-xmas' : '', xc = XMAS ? ' is-xmas' : '';
   const nav = NAV.map(n => `<div class="nav__item${n.mega ? ' nav__item--mega' : ''}">
       <a class="nav__link" href="${n.href}"${n.on && n.on(here) ? ' aria-current="page"' : ''}>${n.t}${n.mega ? ui('down') : ''}</a>
       ${n.mega ? navSale(db) + megaProducts(db) : ''}
     </div>`).join('');
   // one blue tile (mc.css: header); the phone, hours and showrooms are in the footer and the phone menu
   return `
-<header class="hdr"><div class="wrap">
+<header class="hdr"><div class="wrap">${SNOW}
   <button class="iconbtn burger" data-open="menu" aria-label="მენიუ">${ui('menu')}</button>
-  <a class="hdr__logo" href="index.html" aria-label="მაქს კომფორტი, მთავარი"><img class="hdr__lockup" src="assets/brand/logo/mc-logo-slogan-white.svg" alt="Max Comfort · შენი სახლის კლიმატი" width="533" height="120"><img class="hdr__mark" src="assets/brand/logo/mc-logo-white.svg" alt="Max Comfort" width="104" height="53"></a>
+  <a class="hdr__logo" href="index.html" aria-label="მაქს კომფორტი, მთავარი"><img class="hdr__lockup${xc}" src="assets/brand/logo/mc-logo-slogan-white${x}.svg" alt="Max Comfort · შენი სახლის კლიმატი" width="533" height="${XMAS ? 131 : 120}"><img class="hdr__mark${xc}" src="assets/brand/logo/mc-logo-white${x}.svg" alt="Max Comfort" width="104" height="${XMAS ? 58 : 53}"></a>
   <nav class="nav" aria-label="მთავარი მენიუ">${nav}</nav>
   <div class="hdr__tools">
     <button class="search-trigger" data-search aria-label="ძიება">${ui('search')}<span>ძიება</span><kbd>/</kbd></button>
@@ -470,9 +476,9 @@ function header(db, page) {
 
 function footer(db) {
   return `
-<footer class="ftr on-blue">
+<footer class="ftr on-blue">${SNOW}
   <div class="wrap ftr__top">
-    <div class="ftr__brand"><img src="assets/brand/logo/mc-logo-white.svg" alt="Max Comfort" width="170" height="87">
+    <div class="ftr__brand"><img${XMAS ? ' class="is-xmas"' : ''} src="assets/brand/logo/mc-logo-white${XMAS ? '-xmas' : ''}.svg" alt="Max Comfort" width="170" height="${XMAS ? 94 : 87}">
       <p data-c="footer.about">${esc(t('footer.about', 'გათბობის, კონდიცირების, ვენტილაციისა და წყალმომარაგების სისტემები 2006 წლიდან. ინჟინრული კომფორტი. გარანტირებული სერვისი.'))}</p></div>
     <div><h4>კატალოგი</h4><ul>${db.categories.filter(inMenu).map(c => `<li><a href="catalog.html?c=${c.id}">${esc(c.name)}</a></li>`).join('')}</ul></div>
     <div><h4>კომპანია</h4><ul><li><a href="about.html">ჩვენ შესახებ</a></li><li><a href="media.html">მედია ცენტრი</a></li><li><a href="about.html#brands">ბრენდები</a></li><li><a href="career.html">კარიერა</a></li><li><a href="installer.html">ხელოსნებისთვის</a></li><li><a href="about.html#contact">კონტაქტი</a></li></ul></div>
@@ -530,7 +536,12 @@ function salePopShow(db) {
   let fromHere = false;
   try { fromHere = !!document.referrer && new URL(document.referrer).host === location.host; } catch (e) { /* no referrer */ }
   if (how !== 'reload' && fromHere) return;   // a click inside the site: no window
-  setTimeout(() => { if (!document.querySelector('.modal.is-open,.drawer.is-open')) openLayer($('#bf')); }, 1200);
+  const open = () => { if (!document.querySelector('.modal.is-open,.drawer.is-open')) openLayer($('#bf')); };
+  // while the Christmas intro runs (xmas.js), the window waits for its end (8 s at most)
+  if (document.documentElement.dataset.xmas === 'run') {
+    const t = setTimeout(open, 8000);
+    addEventListener('mc:xmas-done', () => { clearTimeout(t); setTimeout(open, 1200); }, { once: true });
+  } else setTimeout(open, 1200);
 }
 
 function overlays(db) {
@@ -739,6 +750,8 @@ function setupLeadForms(db) {
     try {
       await sendLead({ kind: f.dataset.leadForm, ...data, productName: p ? p.name : undefined, productSku: p ? p.sku : undefined });
       f.dispatchEvent(new CustomEvent('mc:sent', { bubbles: true }));
+      // a customer's request to Analytics (the career and installer forms are not customers' requests)
+      if (/^(callback|contact)$/.test(f.dataset.leadForm)) track('generate_lead', { lead_source: f.dataset.leadForm, ...(p ? { currency: 'GEL', value: p.price ?? undefined, items: gaItems([{ p, qty: 1 }]) } : {}) });
       if (f.closest('#callback')) { $('[data-cb-form]').hidden = true; $('[data-cb-done]').hidden = false; }
       else { f.innerHTML = `<div style="text-align:center;padding:24px 0"><div class="done__mark" style="width:64px;height:64px"><i></i><i></i><i></i><i></i></div><h3 class="h3" style="text-transform:uppercase">მადლობა</h3><p class="muted" style="margin-top:8px">მოთხოვნა მიღებულია. დაგიკავშირდებით სამუშაო საათებში.</p></div>`; }
     } catch (err) {
@@ -758,6 +771,7 @@ function setupEvents(db) {
       const p = db.byId.get(+el.dataset.add);
       const q = +(el.dataset.qty || 1);
       store.add(p.id, q);
+      track('add_to_cart', { currency: 'GEL', value: (p.price || 0) * q, items: gaItems([{ p, qty: q }]) });
       bump('cart');
       toast(`<b>კალათაში დაემატა</b><br>${esc(p.title)} <a href="#" data-open="cart">კალათა</a>`, p.src[0]);
       return;
@@ -796,6 +810,11 @@ function setupEvents(db) {
       const img = el.closest('.card').querySelector('.card__img--1');
       if (img) img.style.viewTransitionName = 'pimg';
     }
+  });
+  // a tap on the shop's phone number or e-mail address, wherever it is (header, footer, contacts, the chat ...): to Analytics
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="tel:"], a[href^="mailto:"]');
+    if (a) track(a.protocol === 'tel:' ? 'phone_click' : 'email_click', { link_url: a.href.split('?')[0] });
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') closeLayers(); });
   // entry animations: once finished, drop them so the card leaves its animation layer

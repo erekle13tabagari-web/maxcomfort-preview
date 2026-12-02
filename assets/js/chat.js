@@ -4,7 +4,7 @@
    phone number required). No AI service behind it: fixed answers plus the catalog, so it also works
    in the preview. */
 import { $, C, esc, ui, priceHTML, search, validate, validPhone, CONSENTS } from './core.js';
-import { lead, account, norm, phoneNice } from './api.js';
+import { lead, account, norm, phoneNice, track } from './api.js';
 
 const KEY = 'mc.chat';
 let db, el, msgs = [];
@@ -157,6 +157,7 @@ async function send(f) {
   const log = msgs.filter(m => m.who !== 'form').map(m => (m.who === 'me' ? 'კლიენტი: ' : 'ასისტენტი: ') + m.html.replace(/<form[\s\S]*<\/form>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).slice(-16).join('\n');
   try {
     await lead({ kind: 'chat', name, phone, topic: 'ჩატი საიტზე', message: log, consent: f.consent.checked, marketing: f.marketing.checked });
+    track('generate_lead', { lead_source: 'chat' });
     try { localStorage.setItem('mc.contact', JSON.stringify({ ...JSON.parse(localStorage.getItem('mc.contact') || '{}'), name, phone })); } catch (e) { /* */ }
     const last = msgs.findLast(m => m.html.includes('data-chat-form'));
     if (last) { last.html = `<p>მოთხოვნა გაიგზავნა.</p>`; delete last.chips; }

@@ -19,7 +19,7 @@ window.MC_CONFIG = {
   phone: '0322 152 152',
   phoneHref: 'tel:+995322152152',
   email: 'info@maxcomfort.ge',
-  hours: 'ორშ-პარ 10:00-18:00',
+  hours: 'ორშ-კვ 10:00-18:00',
 
   // pickup points (checkout) and the contact page
   showrooms: [

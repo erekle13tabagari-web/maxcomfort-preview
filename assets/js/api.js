@@ -53,6 +53,21 @@ export function lead(data) {
   return send('lead.php', data);
 }
 
+/* ---------- Google Analytics: the visitor's steps ----------
+   Where the Google tag runs (the live site: core.js setupConsent), the shop's steps go to Analytics under Google's own
+   event names, which its shopping and lead reports read: add_to_cart, begin_checkout (the checkout page opens),
+   purchase (an order), generate_lead (a request: the callback window, About's form, the chat, or the cart sent as an
+   enquiry; lead_source says which) and phone_click / email_click (a tap on the shop's number or address). Products,
+   prices and the kind of request only, never a visitor's name, number or e-mail. The cookie choice still holds:
+   without consent Google gets them without cookies. Elsewhere (this computer, the GitHub preview, the admin panel's
+   preview) there is no tag and nothing is sent.                                                                    */
+export function track(name, params) {
+  if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+}
+/** Cart lines ({ p, qty }) as Analytics' items. */
+export const gaItems = lines => lines.map(({ p, qty }) => ({ item_id: String(p.id), item_name: p.title, item_brand: p.brandName || undefined,
+  item_category: p.catName || undefined, item_category2: p.subName || undefined, price: p.price ?? undefined, quantity: qty }));
+
 /* ---------- customer account ----------
    The phone number is the account: it is confirmed with a 4-digit SMS code, and a Google, Facebook or
    Apple sign-in is always tied to a confirmed number (the manager calls it about orders).

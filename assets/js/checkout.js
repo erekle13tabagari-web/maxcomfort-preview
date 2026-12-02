@@ -1,5 +1,5 @@
 import { boot, $, $$, esc, bi, ui, arrow, money, crumbs, store, validate, toast, C, CONSENTS } from './core.js';
-import { order, lead, account, phoneE164 } from './api.js';
+import { order, lead, account, phoneE164, track, gaItems } from './api.js';
 
 let db;
 /* Selling paused in the admin panel: this page sends the cart as an enquiry (api/lead.php, kind enquiry): a Bitrix
@@ -164,6 +164,7 @@ async function submit(e) {
     try {
       const res = await lead({ kind: 'enquiry', name: v.name.trim(), phone: v.phone.trim(), email: v.email.trim(), message: v.comment || '', consent: !!v.consent, marketing: !!v.marketing,
         topic: 'შეკვეთის მოთხოვნა კალათიდან', items: lines.map(({ p, qty }) => ({ id: p.id, qty })) });
+      track('generate_lead', { lead_source: 'cart', currency: 'GEL', value: store.total(db), items: gaItems(lines) });
       store.clear();
       done(res, data);
     } catch (err) {
@@ -187,6 +188,7 @@ async function submit(e) {
   try {
     const res = await order(data);
     account.remember(res, data);
+    track('purchase', { transaction_id: String(res.id), currency: 'GEL', value: data.total, items: gaItems(store.lines(db)) });
     store.clear();
     done(res, data);
   } catch (err) {
@@ -201,6 +203,7 @@ boot({}).then(d => {
   db = d;
   $('[data-crumbs]').innerHTML = crumbs([['კალათა', null], ['შეკვეთა', null]]);
   if (!store.lines(db).length) return empty();
+  track('begin_checkout', { currency: 'GEL', value: store.total(db), items: gaItems(store.lines(db)) });
   if (ENQ()) {   // selling paused: the page sends the cart as an enquiry
     document.title = 'მოთხოვნის გაგზავნა · მაქს კომფორტი';
     $('[data-crumbs]').innerHTML = crumbs([['კალათა', null], ['მოთხოვნა', null]]);
