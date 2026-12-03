@@ -443,9 +443,9 @@ function mnavSale(db) {
   const s = saleNow(db);
   return s ? `<a class="fgroup fgroup__t mnav__sale" href="catalog.html?sale=1"><span class="tag tag--bf">${esc(s.name).replace(/(friday)/i, '<em>$1</em>')}</span><span>ფასდაკლებები</span><small>${db.products.filter(p => p.sale && p.was).length}</small></a>` : '';
 }
-/* Christmas, 1 December to 14 January (as the home page's intro, xmas.js): the header's logo with snow on the roofs
+/* Christmas, 29 December to 14 January (as the home page's intro, xmas.js): the header's logo with snow on the roofs
    and the window lit warm (assets/brand/logo/*-xmas.svg; mc.css: header); ?xmas on the address shows it any day */
-const XMAS = (d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14))(new Date()) || /[?&]xmas\b/.test(location.search);
+const XMAS = (d => (d.getMonth() === 11 && d.getDate() >= 29) || (d.getMonth() === 0 && d.getDate() <= 14))(new Date()) || /[?&]xmas\b/.test(location.search);
 // (and the footer's logo); light snow on the blue header and footer (mc.css: CHRISTMAS SNOW)
 const SNOW = XMAS ? '<span class="snow" aria-hidden="true"><i></i><i></i></span>' : '';
 function header(db, page) {

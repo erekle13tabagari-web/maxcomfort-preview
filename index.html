@@ -27,9 +27,9 @@
 <link rel="preload" href="assets/fonts/MCSansGeorgian-Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="assets/css/mc.css">
 <script>try{var t=localStorage.getItem('mc.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<!-- the Christmas intro (assets/js/xmas.js; mc.css CHRISTMAS INTRO): once a day from 1 December to 14 January (the Old
+<!-- the Christmas intro (assets/js/xmas.js; mc.css CHRISTMAS INTRO): once a day from 29 December to 14 January (the Old
      New Year), never with reduced motion or to robots; ?xmas on the address shows it any day -->
-<script>try{var n=new Date(),m=n.getMonth(),k=n.toDateString(),f=/[?&]xmas\b/.test(location.search);if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(f||(m==11||m==0&&n.getDate()<=14)&&!navigator.webdriver&&!/bot|crawl|spider|slurp|lighthouse|pagespeed|headless/i.test(navigator.userAgent)&&localStorage.getItem('mc.xmas')!=k)){f||localStorage.setItem('mc.xmas',k);document.documentElement.dataset.xmas='run';var s=document.createElement('script');s.src='assets/js/xmas.js';document.head.appendChild(s)}}catch(e){}</script>
+<script>try{var n=new Date(),m=n.getMonth(),k=n.toDateString(),f=/[?&]xmas\b/.test(location.search);if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(f||(m==11&&n.getDate()>=29||m==0&&n.getDate()<=14)&&!navigator.webdriver&&!/bot|crawl|spider|slurp|lighthouse|pagespeed|headless/i.test(navigator.userAgent)&&localStorage.getItem('mc.xmas')!=k)){f||localStorage.setItem('mc.xmas',k);document.documentElement.dataset.xmas='run';var s=document.createElement('script');s.src='assets/js/xmas.js';document.head.appendChild(s)}}catch(e){}</script>
 <script src="assets/js/config.js"></script>
 <script type="module" src="assets/js/landing.js"></script>
 </head>

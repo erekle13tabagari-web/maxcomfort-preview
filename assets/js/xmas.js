@@ -2,7 +2,7 @@
    Snow falls, the logo's three roofs rise and snow settles on them, the window under the red roof lights up
    warm and the greeting comes in; then the window's four panes grow into the home page's four panes (heating,
    cooling, ventilation, water) and the page is there. About five seconds; a click, a key or the wheel skips to
-   the last step. index.html's head shows it once a day per browser, from 1 December to 14 January (the Old
+   the last step. index.html's head shows it once a day per browser, from 29 December to 14 January (the Old
    New Year), never with reduced motion or to robots; ?xmas on the address shows it any day, for a look.  */
 (function () {
   var root = document.documentElement;

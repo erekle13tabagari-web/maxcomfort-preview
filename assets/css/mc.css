@@ -2160,7 +2160,7 @@ a.drawer__note{display:block;color:var(--muted);text-decoration:none}
 
 /* ==========================================================================
    CHRISTMAS INTRO (index.html; xmas.js)
-   Once a day from 1 December to 14 January, on the home page: a winter night in MC Blue, snow falling. The logo's
+   Once a day from 29 December to 14 January, on the home page: a winter night in MC Blue, snow falling. The logo's
    three roofs rise (white, as on dark grounds) and snow settles on them, the window under the red roof lights up
    warm and the greeting comes in; then the window's four panes grow into the page's four panes and the night lifts.
    index.html's head sets html[data-xmas="run"] before the page is drawn: the night covers the page until xmas.js
